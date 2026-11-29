@@ -2,6 +2,8 @@
 
 El frontend usa React, TypeScript y Vite. Su responsabilidad es que las operaciones de FinZen puedan realizarse desde el navegador, incluido el celular.
 
+Consulta el [sistema de diseño](design.md) para los tokens visuales, la retícula y las reglas de los componentes.
+
 | Ruta | Responsabilidad |
 | --- | --- |
 | `src/app/` | Punto de entrada, página inicial y comprobación de disponibilidad de la API. |
