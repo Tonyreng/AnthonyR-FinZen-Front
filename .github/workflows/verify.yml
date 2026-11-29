@@ -1,0 +1,57 @@
+name: FinZen frontend
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+    inputs:
+      peer_ref:
+        description: Referencia del backend para la comprobación integrada
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: ./scripts/verify.sh
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Comprobar configuración del repositorio proveedor
+        env:
+          PEER_REPOSITORY: ${{ vars.FINZEN_PEER_REPOSITORY }}
+        run: |
+          if [[ -z "$PEER_REPOSITORY" ]]; then
+            echo '::error::Smoke pendiente: configura FINZEN_PEER_REPOSITORY con el repositorio backend.'
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+        with:
+          path: finzen-frontend
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ vars.FINZEN_PEER_REPOSITORY }}
+          ref: ${{ inputs.peer_ref || vars.FINZEN_PEER_REF }}
+          path: finzen-backend
+          token: ${{ secrets.FINZEN_PEER_TOKEN || github.token }}
+          persist-credentials: false
+      - run: finzen-backend/scripts/ci-verify.sh finzen-frontend
+        env:
+          FINZEN_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FINZEN_PR_BODY: ${{ github.event.pull_request.body }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: evidencia-smoke-frontend
+          path: ${{ runner.temp }}/finzen-evidence-*

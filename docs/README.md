@@ -6,6 +6,7 @@ El frontend usa React, TypeScript y Vite. Su responsabilidad es que las operacio
 | --- | --- |
 | `src/app/` | Punto de entrada, página inicial y comprobación de disponibilidad de la API. |
 | `src/features/` | Ubicación prevista para los componentes, peticiones, tipos y pruebas de cada funcionalidad. |
+| `tests/` | Recorridos de Playwright sobre el artefacto servido. |
 | `Dockerfile` | Compilación de React en una etapa Node y publicación de los archivos estáticos con Nginx. La imagen se construye con el contexto de este repositorio. |
 
 ## Integración con la API
@@ -31,3 +32,7 @@ pnpm dev
 Vite muestra la dirección de desarrollo y reenvía `/api/` al entorno integrado en `http://127.0.0.1:8080`. Si Compose usa otro puerto, inicia Vite con `FINZEN_API_ORIGIN` apuntando al origen correspondiente.
 
 `pnpm typecheck` comprueba los tipos y `pnpm build` valida los tipos y genera los archivos estáticos en `dist/`. `docker build -t finzen-frontend .` empaqueta esos archivos con Nginx. Las instrucciones del entorno integrado se mantienen en `FinZen/docs/entorno-local.md`.
+
+## Harness y specs
+
+`./scripts/verify.sh` compila con el lockfile en Docker. Desde el workspace, `finzen-backend/scripts/verify.sh --smoke` comprueba la disponibilidad en Chromium de escritorio y móvil. Consulta las [políticas del repositorio](politicas.md) y la guía SDD en `FinZen/docs/sdd.md`.
