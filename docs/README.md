@@ -4,23 +4,30 @@ El frontend usa React, TypeScript y Vite. Su responsabilidad es que las operacio
 
 | Ruta | Responsabilidad |
 | --- | --- |
-| `src/app/` | Arranque, navegación y configuración común del cliente HTTP. |
+| `src/app/` | Punto de entrada, página inicial y comprobación de disponibilidad de la API. |
 | `src/features/` | Ubicación prevista para los componentes, peticiones, tipos y pruebas de cada funcionalidad. |
 | `Dockerfile` | Compilación de React en una etapa Node y publicación de los archivos estáticos con Nginx. La imagen se construye con el contexto de este repositorio. |
 
 ## Integración con la API
 
 - En el entorno integrado, el navegador envía las solicitudes a rutas relativas bajo `/api/`. Nginx las reenvía al backend del mismo origen.
-- El cliente usa la sesión del navegador, incorpora el token CSRF en las operaciones de escritura y presenta los errores según el contrato HTTP compartido en `FinZen/docs/`.
-- Los importes decimales se envían como cadenas. La interfaz conserva los datos del formulario ante un fallo y reutiliza la clave de idempotencia en los reintentos de una misma operación cuando el contrato la contempla.
+- La página inicial consulta `GET /api/actuator/health/readiness` y muestra si la API está disponible.
+- Los flujos financieros incorporarán la sesión del navegador, el token CSRF para escrituras, los errores definidos por el contrato y el envío de importes decimales como cadenas. Los formularios conservarán sus datos ante un fallo y reutilizarán la clave de idempotencia cuando el contrato la contemple.
 - Los cambios que requieran una versión mínima de la API deben identificarla y coordinar el orden de publicación.
 
 ## Verificación y publicación
 
-Las pruebas deben cubrir los formularios y sus estados de carga, error y confirmación, además de los flujos y la navegación en pantallas móviles. Los flujos integrados comprueban que los cambios persisten después de recargar. La publicación genera una imagen identificada por versión y digest tras superar las pruebas.
+Las comprobaciones actuales cubren los tipos de TypeScript, la compilación y la respuesta de la API desde la página inicial. A medida que se incorporen las funcionalidades, las pruebas cubrirán formularios, navegación móvil y persistencia después de recargar. La publicación generará una imagen identificada por versión y digest tras superar las pruebas.
 
 ## Desarrollo local
 
-Desde este repositorio con Node.js 24 y npm, ejecuta `npm ci`, seguido de `npm run dev`. Vite muestra la dirección de desarrollo y reenvía `/api/` al entorno integrado en `http://127.0.0.1:8080`. Si Compose usa otro puerto, inicia Vite con `FINZEN_API_ORIGIN` apuntando al origen correspondiente.
+Usa Node.js 26.13.1 y pnpm 12.23.0. Si usas nvm, ejecuta `nvm install` y `nvm use` desde este repositorio para activar la versión indicada en `.nvmrc`. El campo `packageManager` en `package.json` fija la versión de pnpm y `pnpm-lock.yaml` fija las dependencias. [Instalación de pnpm](https://pnpm.io/installation)
 
-`npm run typecheck` comprueba los tipos y `npm run build` valida los tipos y genera los archivos estáticos en `dist/`. `docker build -t finzen-frontend .` empaqueta esos archivos con Nginx. Las instrucciones del entorno integrado se mantienen en `FinZen/docs/entorno-local.md`.
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Vite muestra la dirección de desarrollo y reenvía `/api/` al entorno integrado en `http://127.0.0.1:8080`. Si Compose usa otro puerto, inicia Vite con `FINZEN_API_ORIGIN` apuntando al origen correspondiente.
+
+`pnpm typecheck` comprueba los tipos y `pnpm build` valida los tipos y genera los archivos estáticos en `dist/`. `docker build -t finzen-frontend .` empaqueta esos archivos con Nginx. Las instrucciones del entorno integrado se mantienen en `FinZen/docs/entorno-local.md`.
